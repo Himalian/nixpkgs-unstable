@@ -11,7 +11,7 @@ Updated every 6 hours from `NixOS/nixpkgs`:
 
 ## Usage
 
-### Run unfree packages directly (pure evaluation)
+### Run unfree packages directly
 
 ```sh
 nix run github:Himalian/nixpkgs-unstable#antigravity-cli -- --version
@@ -39,15 +39,15 @@ nix run unstable#antigravity-cli -- --version
 Run a dry-run sync locally with `uv`:
 
 ```sh
-uv run --script sync.py --dry-run
+nu sync.nu --dry-run
 ```
 
 Or test the workflow locally with `act`:
 
 ```sh
-act workflow_dispatch --input dry_run=true
+act -j sync --input dry_run=true
 ```
 
 ## License
 
-MIT (adapted from [numtide/nixpkgs-unfree](https://github.com/numtide/nixpkgs-unfree)).
+MIT
