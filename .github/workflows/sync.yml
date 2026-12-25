@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "15 */6 * * *" # every 6 hours
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run without pushing changes to the remote repository"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,24 +21,31 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: cachix/install-nix-action@v31
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
 
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Sync main (nixpkgs-unstable)
-        run: ./sync.sh main nixpkgs-unstable
-
-      - name: Mirror main to nixpkgs-unstable branch
+      - name: Sync upstream nixpkgs channels
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          git fetch origin main
-          git push origin origin/main:refs/heads/nixpkgs-unstable
-
-      - name: Sync nixos-unstable branch
-        run: ./sync.sh nixos-unstable nixos-unstable
+          args=()
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          uv run --script sync.py "${args[@]}"

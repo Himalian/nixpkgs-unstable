@@ -1,6 +1,6 @@
 # nixpkgs-unstable
 
-A minimal Nixpkgs flake wrapper with `allowUnfree = true` enabled and automated upstream channel syncing via GitHub Actions.
+A minimal Nixpkgs flake wrapper with `allowUnfree = true` enabled and automated upstream channel syncing via GitHub Actions and `uv`.
 
 ## Synced Branches
 
@@ -32,6 +32,20 @@ Then run packages without `--impure` or `NIXPKGS_ALLOW_UNFREE=1`:
 
 ```sh
 nix run unstable#antigravity-cli -- --version
+```
+
+## Local Verification
+
+Run a dry-run sync locally with `uv`:
+
+```sh
+uv run --script sync.py --dry-run
+```
+
+Or test the workflow locally with `act`:
+
+```sh
+act workflow_dispatch --input dry_run=true
 ```
 
 ## License
