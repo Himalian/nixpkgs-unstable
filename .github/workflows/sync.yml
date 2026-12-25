@@ -26,11 +26,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Setup Nushell
+        uses: hustcer/setup-nu@v3
         with:
-          version: latest-known
-          require-checksums: true
+          version: '*'
 
       - name: Install Nix
         uses: cachix/install-nix-action@v31
@@ -48,4 +47,4 @@ jobs:
           if [[ "${DRY_RUN}" == "true" ]]; then
             args+=(--dry-run)
           fi
-          uv run --script sync.py "${args[@]}"
+          nu sync.nu "${args[@]}"
